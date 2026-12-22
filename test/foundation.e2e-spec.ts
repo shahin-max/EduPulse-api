@@ -7,6 +7,7 @@ import {
   testBranchId,
   type TestContext,
 } from './helpers.js';
+import { todayInIndia } from '../src/batches/batches.service.js';
 
 /**
  * Accounts, roles, sessions, catalog, batches, enrollments, enquiries, website content
@@ -586,6 +587,56 @@ describe('Foundation (e2e)', () => {
         .delete(api(`/batches/${id.batch}`))
         .set(bearer(t.admin))
         .expect(409);
+    });
+
+    it('shows visitors only batches that have not started yet', async () => {
+      // Dates as the server reads them: the calendar day in India.
+      const today = todayInIndia();
+      const day = (offset: number) =>
+        new Date(today.getTime() + offset * 86_400_000)
+          .toISOString()
+          .slice(0, 10);
+      const made: Record<string, number> = {};
+      for (const [code, startDate] of [
+        ['started', day(-1)],
+        ['today', day(0)],
+        ['undated', undefined],
+      ] as const) {
+        const res = await http()
+          .post(api('/batches'))
+          .set(bearer(t.admin))
+          .send({
+            branchId: id.branch,
+            courseId: id.course,
+            code: `open-${code}`,
+            name: `Open check ${code}`,
+            ...(startDate ? { startDate } : {}),
+            status: 'ACTIVE',
+          })
+          .expect(201);
+        made[code] = res.body.id;
+      }
+      const ids = (body: { data: { id: number }[] }) =>
+        body.data.map((b) => b.id);
+
+      const visitor = await http().get(api('/batches?limit=100')).expect(200);
+      expect(ids(visitor.body)).toEqual(
+        expect.arrayContaining([made.today, made.undated, id.batch]),
+      );
+      expect(ids(visitor.body)).not.toContain(made.started);
+
+      // Staff still see a batch that has started.
+      const staff = await http()
+        .get(api('/batches?limit=100'))
+        .set(bearer(t.admin))
+        .expect(200);
+      expect(ids(staff.body)).toContain(made.started);
+
+      for (const batchId of Object.values(made))
+        await http()
+          .delete(api(`/batches/${batchId}`))
+          .set(bearer(t.admin))
+          .expect(204);
     });
   });
 

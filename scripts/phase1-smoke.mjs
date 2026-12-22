@@ -12,6 +12,8 @@
  * - It creates real rows (users, a batch, content, exams, fees, an enquiry) tagged "SMOKE <run id>".
  *   Run it against a development database only, with SMTP_URL, SMS_PROVIDER and Cloudinary unset
  *   so no email, SMS or upload leaves the machine. Password reset needs EXPOSE_DEV_TOKENS=true.
+ *   Remove them afterwards with `node scripts/smoke-cleanup.mjs --delete` (without --delete it only
+ *   lists them): its batch is ACTIVE, so until then the public site lists it.
  * - Rate limits (10 logins/min, 120 requests/min per IP) are respected: on 429 it waits for
  *   Retry-After and retries.
  *

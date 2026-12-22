@@ -7,12 +7,7 @@ import {
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AccessService, branchIn } from '../common/access.service.js';
-import {
-  AuthUser,
-  isBranchAdmin,
-  isStaff,
-  RoleCode,
-} from '../common/auth.js';
+import { AuthUser, isBranchAdmin, isStaff, RoleCode } from '../common/auth.js';
 import { paginated, skipTake } from '../common/pagination.js';
 import {
   AssignFacultyDto,
@@ -42,6 +37,16 @@ const batchInclude = {
 
 type BatchRow = Prisma.batchesGetPayload<{ include: typeof batchInclude }>;
 
+/**
+ * Today's date in India as a `@db.Date` value (UTC midnight), so "not started yet" flips at midnight IST
+ * whatever the server's time zone.
+ */
+export function todayInIndia(now = new Date()): Date {
+  return new Date(
+    `${now.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })}T00:00:00.000Z`,
+  );
+}
+
 function present({ _count, batch_faculty, ...batch }: BatchRow) {
   const enrolled = _count.enrollments;
   return {
@@ -65,7 +70,9 @@ export class BatchesService {
   ) {}
 
   /**
-   * Visitors see PLANNED/ACTIVE batches of published courses (for admissions).
+   * Visitors see PLANNED/ACTIVE batches of published courses that have not started yet (by the date
+   * in India), or have no start date: the batches open for admission. Full ones are listed too, with
+   * `seatsAvailable: 0`.
    * Staff see everything (branch admins: their branches); `mine=true` narrows to the user's own
    * batches.
    */
@@ -88,6 +95,14 @@ export class BatchesService {
         : {
             status: { in: ['PLANNED', 'ACTIVE'] },
             courses: { status: 'PUBLISHED' },
+            AND: [
+              {
+                OR: [
+                  { start_date: null },
+                  { start_date: { gte: todayInIndia() } },
+                ],
+              },
+            ],
           };
     const where: Prisma.batchesWhereInput = {
       ...visibility,

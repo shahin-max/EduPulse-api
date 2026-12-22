@@ -37,7 +37,10 @@ import {
 export class BatchesController {
   constructor(private readonly batches: BatchesService) {}
 
-  /** Open batches of published courses with seats available. Staff see all; `mine=true` lists your own. */
+  /**
+   * Batches open for admission: published courses, not started yet (full ones included, with
+   * `seatsAvailable: 0`). Staff see all; `mine=true` lists your own.
+   */
   @Public()
   @Get()
   findAll(@Query() query: ListBatchesQueryDto, @CurrentUser() user?: AuthUser) {
@@ -76,10 +79,7 @@ export class BatchesController {
   @Roles(RoleCode.ADMIN, BRANCH_ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
   @Delete(':id')
-  remove(
-    @Param('id', ParseIntPipe) id: number,
-    @CurrentUser() user: AuthUser,
-  ) {
+  remove(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: AuthUser) {
     return this.batches.remove(BigInt(id), user);
   }
 
