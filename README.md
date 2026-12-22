@@ -16,7 +16,7 @@ Backend for EduPulse Academy, Aligarh. NestJS 12 + Prisma 7 + MySQL 8, on the ex
 npx npm@11 install                     # also runs `prisma generate`
 cp .env.example .env                   # set DATABASE_URL and two different random JWT secrets
 npm run db:deploy                      # apply migrations (fresh database)
-npm run db:seed                        # roles, the 9 courses, first admin (SEED_ADMIN_*)
+npm run db:seed                        # roles, the 12 courses, first admin (SEED_ADMIN_*)
 npm run start:dev                      # http://localhost:3000/api/v1, docs at /docs
 ```
 

@@ -41,7 +41,7 @@ const PASSWORD = `Smoke${RUN}pass1`;
 const NEW_PASSWORD = `Reset${RUN}pass2`;
 const SEEDED_COURSE_SLUGS = [
   'aissee-class-6', 'aissee-class-9', 'amu-entrance', 'cuet', 'nda-cds',
-  'jee', 'neet', 'imu-cet', 'school-tuition',
+  'jee', 'neet', 'imu-cet', 'school-tuition', 'rimc', 'german-language', 'study-in-germany',
 ];
 const MEET_URL = `https://meet.google.com/smk-${RUN.toLowerCase().slice(0, 4)}-test`;
 const RECORDING_URL = 'https://www.youtube.com/watch?v=aqz-KE-bpKQ';
@@ -1122,7 +1122,7 @@ async function main() {
     const data = expectStatus(await call('GET', '/courses'), 200);
     const slugs = new Set(rows(data).map((c) => c.slug));
     const missing = SEEDED_COURSE_SLUGS.filter((s) => !slugs.has(s));
-    assert(!missing.length, `${9 - missing.length}/9 published; not in public list: ${missing.join(', ')}`);
+    assert(!missing.length, `${SEEDED_COURSE_SLUGS.length - missing.length}/${SEEDED_COURSE_SLUGS.length} published; not in public list: ${missing.join(', ')}`);
     return `${slugs.size} published`;
   });
 

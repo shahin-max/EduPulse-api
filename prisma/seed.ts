@@ -1,5 +1,6 @@
 /**
- * Idempotent seed: the three roles, the nine courses originally loaded into edupulse_lms,
+ * Idempotent seed: the three roles, the courses of the catalogue (the nine originally loaded into edupulse_lms
+ * plus RIMC and the German programmes, which migration 8 also adds),
  * and the first admin. Run with `npm run db:seed`. Never overwrites existing rows.
  */
 import 'dotenv/config';
@@ -29,6 +30,9 @@ const courses = [
     slug: 'school-tuition',
     title: 'School Tuition Programmes',
   },
+  { code: 'RIMC', slug: 'rimc', title: 'RIMC Entrance' },
+  { code: 'GERMAN', slug: 'german-language', title: 'German Language A1-A2' },
+  { code: 'STUDY-DE', slug: 'study-in-germany', title: 'Study in Germany (Ausbildung)' },
 ];
 
 async function main() {
