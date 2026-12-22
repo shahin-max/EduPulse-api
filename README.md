@@ -132,6 +132,14 @@ suspension and role changes take effect immediately (not when the 15-minute acce
   container disk, which is wiped on every deploy: then attach a Volume (e.g. at `/data`) and set
   `UPLOAD_DIR=/data/uploads`. Files uploaded to disk before Cloudinary was set up still need that disk.
 - Back up the MySQL database and the uploads volume regularly (e.g. a scheduled `mysqldump`).
+- **Error alerts:** set `ALERT_EMAILS` (comma-separated) and `SMTP_URL`, and `ALERT_LABEL` (`staging` or
+  `live`) on each server. Every error the API logs (a 500 with its method and path, a failed scheduled
+  job, upload or email, a crash) is then emailed with its stack trace: the same error at most once every
+  30 minutes, at most 10 alerts an hour (the email says how many were held back). Check it with
+  `POST /api/v1/alerts/test` as an admin. The startup log says whether alerts are on.
+- **Downtime:** an API that is down cannot email. Point a free uptime monitor (UptimeRobot, Better Stack)
+  at `/api/v1/health` and at the website's home page, with email or SMS alerts. `/health` answers 503
+  when the database is unreachable.
 
 **Netlify (the Edupulse-LMS website)**
 
@@ -283,6 +291,7 @@ src/fees/          fee plans, invoices, payments, refunds
 src/communications/ announcements, notifications (with email copies)
 src/audit/         audit interceptor and log
 src/mail/          email transport (SMTP, or logged when not configured)
+src/alerts/        error alerts: a logger that emails logged errors (ALERT_EMAILS)
 src/storage/       Cloudinary storage (files and profile photos)
 src/reports/       teaching dashboard, batch gradebook, student progress report
 src/student/       student portal views (courses, assignments, course materials)

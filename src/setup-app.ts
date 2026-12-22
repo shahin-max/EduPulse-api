@@ -2,9 +2,11 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import type { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import './common/bigint-json.js';
 import { PrismaExceptionFilter } from './common/prisma-exception.filter.js';
+import { requestContext } from './alerts/alert-logger.js';
 
 export const API_PREFIX = 'api/v1';
 
@@ -41,6 +43,11 @@ export function setupApp(app: INestApplication): INestApplication {
     (app as NestExpressApplication).set('trust proxy', hops);
 
   app.setGlobalPrefix(API_PREFIX);
+  // Error alerts name the request that failed: method and path only (see alert-logger.ts).
+  (app as NestExpressApplication).use(
+    (req: Request, _res: Response, next: NextFunction) =>
+      requestContext.run(`${req.method} ${req.path}`, next),
+  );
   app.use(helmet());
   const origins = (config.get<string>('CORS_ORIGINS') ?? '')
     .split(',')

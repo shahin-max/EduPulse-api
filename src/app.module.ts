@@ -30,6 +30,7 @@ import { ScholarshipsModule } from './scholarships/scholarships.module.js';
 import { HealthController } from './health/health.controller.js';
 import { ScheduleModule } from '@nestjs/schedule';
 import { JobsModule } from './jobs/jobs.js';
+import { AlertsModule } from './alerts/alerts.module.js';
 
 @Module({
   imports: [
@@ -45,6 +46,7 @@ import { JobsModule } from './jobs/jobs.js';
     }),
     PrismaModule,
     AppMailModule,
+    AlertsModule,
     SmsModule,
     AccessModule,
     StorageModule,
